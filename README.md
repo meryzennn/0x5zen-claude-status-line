@@ -1,74 +1,74 @@
 # 0x5zen Claude Status Line
 
-Custom status line untuk [Claude Code](https://docs.claude.com/en/docs/claude-code/statusline) yang jalan di Windows (PowerShell), macOS, dan Linux (bash + jq).
+A custom status line for [Claude Code](https://code.claude.com/docs/en/statusline) that runs on Windows (PowerShell), macOS, and Linux (bash + jq).
 
 ```
 ✻ Opus 5.5 · high | ctx: 42% | 📁 my-project | <branch-icon> main | ⏳ 5h: 18% (reset 2h 4m) | 📅 7d: 41% (reset 3d 4h)
 ```
 
-| Bagian | Isi |
+| Segment | Shows |
 |---|---|
-| `✻ Opus 5.5` | Model aktif |
-| `· high` | Effort level (warna beda per level, `max` pakai warna pelangi). Hilang kalau model tidak mendukung effort |
-| `ctx: 42%` | Persentase context window yang terpakai |
-| `📁 my-project` | Nama folder kerja |
-| `main` | Branch git (`--` kalau bukan repo git) |
-| `5h: 18% (reset 2h 4m)` | Pemakaian rate limit 5 jam dan sisa waktu reset. Hanya muncul untuk akun Pro/Max setelah respons pertama; sebelumnya `--` |
-| `7d: 41% (reset 3d 4h)` | Pemakaian rate limit mingguan (7 hari) dan sisa waktu reset mingguan. Syarat sama dengan 5h |
+| `✻ Opus 5.5` | Active model |
+| `· high` | Effort level, in a different color per level (`max` is rainbow). Hidden when the model doesn't support effort |
+| `ctx: 42%` | Share of the context window in use |
+| `📁 my-project` | Working folder name |
+| `main` | Git branch (`--` outside a git repo) |
+| `5h: 18% (reset 2h 4m)` | 5-hour rate limit usage and time until it resets. Only for Pro/Max accounts, after the first response; `--` before that |
+| `7d: 41% (reset 3d 4h)` | Weekly (7-day) rate limit usage and time until the weekly reset. Same conditions as 5h |
 
-## Kebutuhan
+## Requirements
 
 | | Windows | macOS / Linux |
 |---|---|---|
 | Script | [`statusline.ps1`](statusline.ps1) | [`statusline.sh`](statusline.sh) |
 | Runtime | PowerShell 5.1 / 7 | bash + [`jq`](https://jqlang.org) (`brew install jq` / `sudo apt install jq`) |
 
-Umum untuk semua OS:
+On every OS:
 
-- Git di `PATH` (untuk nama branch)
-- Terminal yang mendukung ANSI truecolor (Windows Terminal, VS Code, iTerm2, kebanyakan terminal Linux)
-- Icon branch memakai glyph Powerline (`U+E0A0`); pakai [Nerd Font](https://www.nerdfonts.com/) agar tampil benar
+- Git on `PATH` (for the branch name)
+- A terminal with ANSI truecolor support (Windows Terminal, VS Code, iTerm2, most Linux terminals)
+- The branch icon is the Powerline glyph `U+E0A0`; use a [Nerd Font](https://www.nerdfonts.com/) so it renders
 
-## Pasang lewat agent Claude Code
+## Install with a Claude Code agent
 
-Buka Claude Code, lalu tempel prompt ini. Untuk Windows:
+Open Claude Code and paste this prompt. On Windows:
 
 ```text
-Pasang custom status line dari https://github.com/meryzennn/0x5zen-claude-status-line:
-1. Download statusline.ps1 dari repo itu ke ~/.claude/statusline.ps1 (folder .claude di home user saya).
-2. Baca isinya dulu sebelum dipakai.
-3. Tambahkan ke ~/.claude/settings.json tanpa menghapus setting lain:
+Install the custom status line from https://github.com/meryzennn/0x5zen-claude-status-line:
+1. Download statusline.ps1 from that repo to ~/.claude/statusline.ps1 (the .claude folder in my home directory).
+2. Read it before using it.
+3. Add this to ~/.claude/settings.json without removing other settings:
    "statusLine": {
      "type": "command",
-     "command": "powershell -NoProfile -ExecutionPolicy Bypass -File <path absolut ke statusline.ps1, pakai slash />",
+     "command": "powershell -NoProfile -ExecutionPolicy Bypass -File <absolute path to statusline.ps1, with forward slashes />",
      "refreshInterval": 60
    }
-   Kalau sudah ada "statusLine", backup dulu nilai lamanya dan tanyakan saya sebelum mengganti.
-4. Tes dengan: echo '{"model":{"display_name":"Test"}}' | powershell -NoProfile -ExecutionPolicy Bypass -File <path tadi>
+   If "statusLine" already exists, back up the old value and ask me before replacing it.
+4. Test with: echo '{"model":{"display_name":"Test"}}' | powershell -NoProfile -ExecutionPolicy Bypass -File <that path>
 ```
 
-Untuk macOS / Linux:
+On macOS / Linux:
 
 ```text
-Pasang custom status line dari https://github.com/meryzennn/0x5zen-claude-status-line:
-1. Pastikan jq terpasang (brew install jq / sudo apt install jq).
-2. Download statusline.sh dari repo itu ke ~/.claude/statusline.sh, baca isinya dulu, lalu chmod +x.
-3. Tambahkan ke ~/.claude/settings.json tanpa menghapus setting lain:
+Install the custom status line from https://github.com/meryzennn/0x5zen-claude-status-line:
+1. Make sure jq is installed (brew install jq / sudo apt install jq).
+2. Download statusline.sh from that repo to ~/.claude/statusline.sh, read it, then chmod +x it.
+3. Add this to ~/.claude/settings.json without removing other settings:
    "statusLine": { "type": "command", "command": "~/.claude/statusline.sh", "refreshInterval": 60 }
-   Kalau sudah ada "statusLine", backup dulu nilai lamanya dan tanyakan saya sebelum mengganti.
-4. Tes dengan: echo '{"model":{"display_name":"Test"}}' | ~/.claude/statusline.sh
+   If "statusLine" already exists, back up the old value and ask me before replacing it.
+4. Test with: echo '{"model":{"display_name":"Test"}}' | ~/.claude/statusline.sh
 ```
 
-Status line muncul setelah Claude Code merespons pesan berikutnya (atau restart Claude Code).
+The status line appears after Claude Code answers your next message (or after a restart).
 
-## Pasang manual (macOS / Linux)
+## Manual install (macOS / Linux)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/meryzennn/0x5zen-claude-status-line/main/statusline.sh -o ~/.claude/statusline.sh
 chmod +x ~/.claude/statusline.sh
 ```
 
-Tambahkan ke `~/.claude/settings.json`:
+Add to `~/.claude/settings.json`:
 
 ```json
 "statusLine": {
@@ -78,34 +78,37 @@ Tambahkan ke `~/.claude/settings.json`:
 }
 ```
 
-Tes: `echo '{"model":{"display_name":"Test"}}' | ~/.claude/statusline.sh`. Kalau keluar `status unavailable (install jq)`, pasang `jq` dulu.
+Test: `echo '{"model":{"display_name":"Test"}}' | ~/.claude/statusline.sh`. If it prints `status unavailable (install jq)`, install `jq` first.
 
-## Pasang manual (Windows)
+## Manual install (Windows)
 
-1. Download [`statusline.ps1`](statusline.ps1) ke `C:\Users\<nama>\.claude\statusline.ps1`.
-2. Edit `C:\Users\<nama>\.claude\settings.json`, tambahkan:
+1. Download [`statusline.ps1`](statusline.ps1) to `C:\Users\<name>\.claude\statusline.ps1`.
+2. Edit `C:\Users\<name>\.claude\settings.json` and add:
 
    ```json
    "statusLine": {
      "type": "command",
-     "command": "powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/<nama>/.claude/statusline.ps1",
+     "command": "powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/<name>/.claude/statusline.ps1",
      "refreshInterval": 60
    }
    ```
 
-   `refreshInterval` (detik) membuat countdown reset rate limit tetap jalan saat Claude Code idle.
+   `refreshInterval` (seconds) keeps the rate limit reset countdowns moving while Claude Code is idle.
 
-3. Tes:
+3. Test:
 
    ```powershell
-   '{"model":{"display_name":"Test"}}' | powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/<nama>/.claude/statusline.ps1
+   '{"model":{"display_name":"Test"}}' | powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/<name>/.claude/statusline.ps1
    ```
 
-   Kalau keluar `status unavailable`, ada error di script.
+   If it prints `status unavailable`, the script hit an error.
 
-## Kustomisasi
+## Updating
 
-- Warna effort: ubah hashtable `$colors` (kode warna ANSI).
-- Urutan/isi segmen: ubah format string di baris `Write-Output` paling bawah.
-- Warna effort di `statusline.sh`: ubah `case` kode warna di dekat `effort_text`.
-- Script PowerShell juga meneruskan payload ke `~/.orca/agent-hooks/claude-statusline.cmd` kalau file itu ada (integrasi Orca). Kalau tidak pakai Orca, bagian ini otomatis dilewati.
+Claude Code runs the copy in `~/.claude/`, not this repo. After pulling changes, copy the script there again; the status line picks it up on the next refresh.
+
+## Customizing
+
+- Effort colors: edit the `$colors` hashtable in `statusline.ps1`, or the color `case` near `effort_text` in `statusline.sh` (ANSI color codes).
+- Segment order and content: edit the format string in the final `Write-Output` (PowerShell) or `printf` (bash).
+- The PowerShell script also forwards the payload to `~/.orca/agent-hooks/claude-statusline.cmd` when that file exists (Orca integration). Without Orca, this step is skipped.
