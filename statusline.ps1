@@ -12,13 +12,15 @@ try {
     $ctxText = if ($null -eq $context) { '--' } else { '{0}%' -f [math]::Floor([double]$context) }
 
     # rate_limits only exists for Pro/Max after the first API response
-    $five = $data.rate_limits.five_hour
-    $rlText = if ($null -eq $five.used_percentage) { '--' } else {
-        $left = [math]::Max(0, [long]$five.resets_at - [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
-        $h = [math]::Floor($left / 3600); $m = [math]::Floor(($left % 3600) / 60)
-        $resetIn = if ($h -gt 0) { '{0}h {1}m' -f $h, $m } else { '{0}m' -f $m }
-        '{0}% (reset {1})' -f [math]::Floor([double]$five.used_percentage), $resetIn
+    function Get-RateText($w) {
+        if ($null -eq $w.used_percentage) { return '--' }
+        $left = [math]::Max(0, [long]$w.resets_at - [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+        $d = [math]::Floor($left / 86400); $h = [math]::Floor(($left % 86400) / 3600); $m = [math]::Floor(($left % 3600) / 60)
+        $resetIn = if ($d -gt 0) { '{0}d {1}h' -f $d, $h } elseif ($h -gt 0) { '{0}h {1}m' -f $h, $m } else { '{0}m' -f $m }
+        '{0}% (reset {1})' -f [math]::Floor([double]$w.used_percentage), $resetIn
     }
+    $rlText = Get-RateText $data.rate_limits.five_hour
+    $weekText = Get-RateText $data.rate_limits.seven_day
 
     $cwd = $data.workspace.current_dir
     if (-not $cwd) { $cwd = $data.cwd }
@@ -69,7 +71,7 @@ try {
             $effortText = ' {0} {1}[{2}m{3}{1}[0m' -f [char]0xB7, $esc, $c, $level
         }
     }
-    Write-Output ('{2}[38;2;217;119;87m{10}{2}[0m {1}{0} | {2}[32mctx: {3}{2}[0m | {4} {5} | {2}[34m{6} {7}{2}[0m | {2}[33m{8} 5h: {9}{2}[0m' -f $effortText, $model, $esc, $ctxText, (E 0x1F4C1), $folder, (E 0xE0A0), $branch, (E 0x23F3), $rlText, (E 0x273B))
+    Write-Output ('{2}[38;2;217;119;87m{10}{2}[0m {1}{0} | {2}[32mctx: {3}{2}[0m | {4} {5} | {2}[34m{6} {7}{2}[0m | {2}[33m{8} 5h: {9}{2}[0m | {2}[36m{11} 7d: {12}{2}[0m' -f $effortText, $model, $esc, $ctxText, (E 0x1F4C1), $folder, (E 0xE0A0), $branch, (E 0x23F3), $rlText, (E 0x273B), (E 0x1F4C5), $weekText)
 } catch {
     Write-Output 'status unavailable'
 }
